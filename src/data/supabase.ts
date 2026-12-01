@@ -110,6 +110,20 @@ export class SupabaseBackend implements Backend {
     }
     return n;
   }
+  async whatsappStatus() {
+    const { data, error } = await this.sb.rpc('wa_status');
+    if (error) throw new Error(waMsg(error.message));
+    return data ? String(data) : null;
+  }
+  async whatsappCode() {
+    const { data, error } = await this.sb.rpc('wa_new_code');
+    if (error) throw new Error(waMsg(error.message));
+    return String(data);
+  }
+  async whatsappUnlink() {
+    const { error } = await this.sb.rpc('wa_unlink');
+    if (error) throw new Error(waMsg(error.message));
+  }
 
   subscribe(householdId: string, cb: (c: Change) => void) {
     const ch = this.sb.channel('casal-' + householdId);
@@ -124,6 +138,12 @@ export class SupabaseBackend implements Backend {
     ch.subscribe();
     return () => { this.sb.removeChannel(ch); };
   }
+}
+
+/** Se o 004_whatsapp.sql ainda não rodou, a função não existe no banco */
+function waMsg(m: string) {
+  if (/could not find the function|does not exist|schema cache/i.test(m)) return 'O bot do WhatsApp ainda não foi instalado no banco (rode o supabase/004_whatsapp.sql).';
+  return m;
 }
 
 /** Mensagens do Supabase em português */

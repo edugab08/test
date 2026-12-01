@@ -1,7 +1,7 @@
-import type { Data, Goal, Member, Tx, Wallet } from './types';
-import { addMonths, parts } from './dates';
-import { round2, sum } from './money';
-import { isRescue, monthMetrics } from './metrics';
+import type { Data, Goal, Member, Tx, Wallet } from './types.js';
+import { addMonths, parts } from './dates.js';
+import { round2, sum } from './money.js';
+import { isRescue, monthMetrics } from './metrics.js';
 
 /** Tudo sobre o dinheiro guardado: saldo por reserva, rendimento, quem guardou, projeção e metas. */
 

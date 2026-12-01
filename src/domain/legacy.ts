@@ -1,7 +1,7 @@
-import type { Card, Category, Goal, Method, Recurring, Settlement, Tx, Wallet } from './types';
-import { uuid } from './build';
-import { dateIn, monthStart } from './dates';
-import { round2 } from './money';
+import type { Card, Category, Goal, Method, Recurring, Settlement, Tx, Wallet } from './types.js';
+import { uuid } from './build.js';
+import { dateIn, monthStart } from './dates.js';
+import { round2 } from './money.js';
 
 /** Converte o backup JSON do app antigo (planilha do Google) para as tabelas novas. */
 

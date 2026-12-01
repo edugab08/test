@@ -120,6 +120,9 @@ export class DemoBackend implements Backend {
   async createHousehold() {}
   async joinHousehold() {}
   async newInviteCode() { const c = Math.random().toString(16).slice(2, 10).toUpperCase(); this.data.household!.invite_code = c; this.save(); return c; }
+  async whatsappStatus() { return null; }
+  async whatsappCode(): Promise<string> { throw new Error('No modo demonstração não dá para conectar o WhatsApp. Configure o Supabase (veja o README).'); }
+  async whatsappUnlink() {}
   async importTransactions(rows: Record<string, unknown>[]) { await this.upsert('transactions', rows); return rows.length; }
   subscribe(_h: string, _cb: (c: Change) => void) { return () => {}; }
 }

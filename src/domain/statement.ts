@@ -1,5 +1,5 @@
-import { parseAmount, round2 } from './money';
-import { norm } from './categorize';
+import { parseAmount, round2 } from './money.js';
+import { norm } from './categorize.js';
 
 /**
  * Lê extratos de banco: OFX (padrão de todos os bancos) e CSV (Nubank, Inter e genéricos).

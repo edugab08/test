@@ -1,5 +1,5 @@
-import type { Data, Member, Tx } from './types';
-import { round2, sum } from './money';
+import type { Data, Member, Tx } from './types.js';
+import { round2, sum } from './money.js';
 
 export interface PersonMonth {
   member: Member;

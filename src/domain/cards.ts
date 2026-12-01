@@ -1,6 +1,6 @@
-import type { Card, Tx } from './types';
-import { addMonths, dateIn, monthStart, parts } from './dates';
-import { sum, round2 } from './money';
+import type { Card, Tx } from './types.js';
+import { addMonths, dateIn, monthStart, parts } from './dates.js';
+import { sum, round2 } from './money.js';
 
 /**
  * Mês de vencimento da fatura em que uma compra cai.
