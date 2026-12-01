@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { respond, nowIn, pickMonth, type Action } from './bot';
-import { extractMessages, validSignature, verifyHandshake, BotServer } from './whatsapp';
+import { extractMessages, validSignature, verifyHandshake, BotServer, replyNumber } from './whatsapp';
 import type { Card, Category, Data, Goal, Member, Tx, Wallet } from '../domain/types';
 
 const H = 'h1';
@@ -195,6 +195,13 @@ describe('webhook do WhatsApp', () => {
     expect(ok.status).toBe(200);
     expect(await ok.text()).toBe('42');
     expect(verifyHandshake(new URL('https://x/api/whatsapp?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=42'), 'abc').status).toBe(403);
+  });
+
+  it('responde para o celular brasileiro com o 9º dígito', () => {
+    expect(replyNumber('554284345645')).toBe('5542984345645');   // celular sem o 9 → com o 9
+    expect(replyNumber('5542984345645')).toBe('5542984345645');  // já com o 9
+    expect(replyNumber('554232345645')).toBe('554232345645');    // fixo
+    expect(replyNumber('15551234567')).toBe('15551234567');      // outro país
   });
 
   it('extrai mensagens e ignora avisos de entrega', () => {
