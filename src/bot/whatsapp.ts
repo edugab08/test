@@ -54,6 +54,22 @@ export function extractMessages(body: unknown): IncomingText[] {
   return out;
 }
 
+/** Avisos de entrega que falharam (a Meta aceita o envio e só depois avisa que não entregou). */
+export function failedStatuses(body: unknown): { to: string; errors: unknown }[] {
+  const out: { to: string; errors: unknown }[] = [];
+  for (const e of ((body as { entry?: unknown[] })?.entry ?? []) as { changes?: { value?: Record<string, unknown> }[] }[]) {
+    for (const ch of e.changes ?? []) {
+      for (const st of ((ch.value?.statuses as Record<string, unknown>[] | undefined) ?? [])) {
+        if (st.status === 'failed') {
+          const to = String(st.recipient_id ?? '');
+          out.push({ to: to.slice(0, 4) + '…' + to.slice(-4), errors: st.errors });
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** Resposta ao "aperto de mão" que a Meta faz ao cadastrar o webhook. */
 export function verifyHandshake(url: URL, verifyToken: string): Response {
   const ok = url.searchParams.get('hub.mode') === 'subscribe' && !!verifyToken && url.searchParams.get('hub.verify_token') === verifyToken;

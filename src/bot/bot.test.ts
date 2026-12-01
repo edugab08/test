@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { respond, nowIn, pickMonth, type Action } from './bot';
-import { extractMessages, validSignature, verifyHandshake, BotServer, replyNumber } from './whatsapp';
+import { extractMessages, validSignature, verifyHandshake, BotServer, replyNumber, failedStatuses } from './whatsapp';
 import type { Card, Category, Data, Goal, Member, Tx, Wallet } from '../domain/types';
 
 const H = 'h1';
@@ -202,6 +202,14 @@ describe('webhook do WhatsApp', () => {
     expect(replyNumber('5542984345645')).toBe('5542984345645');  // já com o 9
     expect(replyNumber('554232345645')).toBe('554232345645');    // fixo
     expect(replyNumber('15551234567')).toBe('15551234567');      // outro país
+  });
+
+  it('encontra avisos de entrega que falharam', () => {
+    const body = { entry: [{ changes: [{ value: { statuses: [
+      { id: 'a', status: 'delivered', recipient_id: '5542984345645' },
+      { id: 'b', status: 'failed', recipient_id: '5542984345645', errors: [{ code: 131030 }] }
+    ] } }] }] };
+    expect(failedStatuses(body)).toEqual([{ to: '5542…5645', errors: [{ code: 131030 }] }]);
   });
 
   it('extrai mensagens e ignora avisos de entrega', () => {
