@@ -185,7 +185,7 @@ function WhatsApp() {
 
   return (
     <Section title="WhatsApp">
-      <p className="mb-3 text-sm text-mist-2">Mande os gastos por mensagem, tipo <b>mercado 230 nubank</b>, e peça <b>resumo</b>, <b>acerto</b> ou <b>fatura</b> sem abrir o app. Cada um conecta o próprio número.</p>
+      <p className="mb-3 text-sm text-mist-2">Mande os gastos por mensagem, tipo <b>mercado 230 nubank</b>, e peça <b>resumo</b>, <b>fatura</b> ou <b>limite</b> sem abrir o app. Cada um conecta o próprio número.</p>
       {phone === undefined ? <p className="text-sm text-mist-3">Carregando…</p> : phone ? (
         <div className="panel-quiet flex items-center justify-between gap-2 px-4 py-3">
           <span className="text-sm"><Icon name="check" size={15} className="mr-1 inline text-mint" />Conectado: <span className="num">{masked(phone)}</span></span>

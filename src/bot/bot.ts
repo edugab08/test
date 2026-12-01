@@ -43,7 +43,6 @@ export const HELP = [
   '',
   '*Consultar*',
   '• resumo (ou resumo outubro)',
-  '• acerto',
   '• fatura (ou fatura nubank)',
   '• limite',
   '• mercado?',
@@ -71,7 +70,6 @@ export function respond(input: string, ctx: BotCtx): BotReply {
 
   if (/^(ajuda|menu|help|comandos|oi|ola|opa|bom dia|boa tarde|boa noite|\?)$/.test(n)) return say(HELP);
   if (/^resumo\b/.test(n)) return summary(n.replace(/^resumo\s*(de\s+|do\s+mes\s+)?/, ''), ctx);
-  if (/^acerto\b/.test(n)) return settlement(ctx);
   if (/^faturas?\b/.test(n)) return invoices(n.replace(/^faturas?\s*(do\s+|da\s+)?/, ''), ctx);
   if (/^limites?\b/.test(n)) return limits(ctx);
   if (/^(ultimos|ultimas|extrato)\b/.test(n)) return latest(ctx);
@@ -256,21 +254,6 @@ function summary(arg: string, ctx: BotCtx): BotReply {
     lines.push('', '*Livre para cada um*');
     m.people.forEach(p => lines.push(`• ${p.member.display_name}: ${fmt(p.free)}`));
   }
-  if (m.settlement) lines.push('', `💸 Acerto: ${m.settlement.from.display_name} passa ${fmt(m.settlement.amount)} para ${m.settlement.to.display_name}.`);
-  return say(lines.join('\n'));
-}
-
-function settlement(ctx: BotCtx): BotReply {
-  const month = monthStart(isoDate(ctx.now));
-  const m = monthMetrics(ctx.data, month);
-  if (m.people.length < 2) return say('O acerto aparece quando as duas pessoas estiverem no casal.');
-  const lines = [`🤝 *Acerto de ${monthLabel(month)}*`, ''];
-  lines.push(m.settlement
-    ? `*${m.settlement.from.display_name} passa ${fmt(m.settlement.amount)} para ${m.settlement.to.display_name}.*`
-    : '*Tudo certo: ninguém deve nada.*');
-  lines.push('', `Despesas do casal no mês: ${fmt(m.sharedTotal)}`);
-  m.people.forEach(p => lines.push(`• ${p.member.display_name}: cabe ${fmt(p.sharedPart)} (${Math.round(p.share * 100)}%), pagou ${fmt(p.paidShared)}`));
-  if (m.settled > 0) lines.push('', `Já acertado neste mês: ${fmt(m.settled)}`);
   return say(lines.join('\n'));
 }
 

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { byCategory, inMonthList, monthMetrics, rule503020, spendingOf, weekSummary } from '../domain/metrics';
 import { parts, MONTHS_SHORT, monthLabel, thisMonth, today } from '../domain/dates';
-import { fmt, parseAmount, round2 } from '../domain/money';
+import { fmt, round2 } from '../domain/money';
 import { cardInvoice } from '../domain/cards';
-import { uuid } from '../domain/build';
 import type { Tx } from '../domain/types';
-import { meOf, save, toast, useStore } from '../data/store';
-import { Avatar, Bars, Donut, DuoBar, Money, Section, Seg, Sheet } from '../ui/kit';
+import { meOf, save, useStore } from '../data/store';
+import { Avatar, Bars, Donut, DuoBar, Money, Section, Seg } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { TxRow } from '../ui/TxRow';
 import { catColor, memberColor, tint } from '../ui/theme';
@@ -15,7 +14,6 @@ export function Home({ onOpen, go }: { onOpen: (t: Tx) => void; go: (v: string) 
   const data = useStore(s => s.data), month = useStore(s => s.month), me = useStore(meOf)!;
   const m = useMemo(() => monthMetrics(data, month), [data, month]);
   const r = rule503020(m);
-  const [settleOpen, setSettleOpen] = useState(false);
 
   const spending = useMemo(() => spendingOf(data, month), [data, month]);
   const [allCats, setAllCats] = useState(false);
@@ -90,15 +88,6 @@ export function Home({ onOpen, go }: { onOpen: (t: Tx) => void; go: (v: string) 
             </div>
           ))}
         </div>
-        {people.length === 2 && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] p-3.5">
-            <Icon name="swap" className="shrink-0 text-duo" />
-            {m.settlement
-              ? <><p className="flex-1 text-sm"><b>{m.settlement.from.id === me.id ? 'Você' : m.settlement.from.display_name}</b> passa <Money v={m.settlement.amount} className="font-semibold" /> para <b>{m.settlement.to.id === me.id ? 'você' : m.settlement.to.display_name}</b></p>
-                <button className="btn-ghost px-3 py-1.5 text-[13px]" onClick={() => setSettleOpen(true)}>Acertar</button></>
-              : <p className="flex-1 text-sm text-mist-2">{m.sharedTotal ? 'Contas do casal equilibradas neste mês.' : 'Nenhuma despesa do casal neste mês ainda.'}</p>}
-          </div>
-        )}
       </section>
 
       {alerts.length > 0 && (
@@ -158,7 +147,6 @@ export function Home({ onOpen, go }: { onOpen: (t: Tx) => void; go: (v: string) 
         {recent.length ? <ul className="-mx-2">{recent.map(t => <TxRow key={t.id} t={t} data={data} onOpen={onOpen} meId={me.id} />)}</ul> : <p className="py-6 text-center text-sm text-mist-2">Nada lançado em {monthLabel(month)}.</p>}
       </Section>
 
-      <SettleSheet open={settleOpen} onClose={() => setSettleOpen(false)} s={m.settlement} month={month} householdId={data.household!.id} meId={me.id} />
     </div>
   );
 }
@@ -196,21 +184,4 @@ function WeekCard() {
 
 function Stat({ label, v, tone = '' }: { label: string; v: number; tone?: string }) {
   return <div className="min-w-0"><p className="mb-1 text-[12px] text-mist-3">{label}</p><Money v={v} className={`block truncate text-[15px] font-semibold ${tone}`} /></div>;
-}
-
-function SettleSheet({ open, onClose, s, month, householdId, meId }: { open: boolean; onClose: () => void; s: ReturnType<typeof monthMetrics>['settlement']; month: string; householdId: string; meId: string }) {
-  const [v, setV] = useState('');
-  if (!s) return null;
-  const amount = round2((v ? parseAmount(v) : null) ?? s.amount);
-  return (
-    <Sheet open={open} onClose={onClose} title="Registrar acerto">
-      <p className="mb-4 text-sm text-mist-2">{s.from.id === meId ? 'Você' : s.from.display_name} transferiu para {s.to.id === meId ? 'você' : s.to.display_name}:</p>
-      <input data-autofocus className="field num mb-4 text-2xl font-semibold" inputMode="decimal" placeholder={fmt(s.amount)} value={v} onChange={e => setV(e.target.value)} />
-      <button className="btn-primary w-full" onClick={() => {
-        save('settlements', { id: uuid(), household_id: householdId, month, from_member: s.from.id, to_member: s.to.id, amount, note: '' });
-        toast('Acerto registrado'); setV(''); onClose();
-      }}>Registrar {fmt(amount)}</button>
-      <p className="mt-3 text-center text-[12px] text-mist-3">O acerto vale só para {monthLabel(month)}.</p>
-    </Sheet>
-  );
 }
