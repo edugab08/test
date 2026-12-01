@@ -76,6 +76,15 @@ function normalize(data: Data): Data {
   return data;
 }
 
+/**
+ * Celular brasileiro: o WhatsApp entrega o remetente sem o 9º dígito (55 42 8434-5645),
+ * mas para responder (e na lista de números de teste da Meta) vale o número com o 9.
+ * Fixos começam com 2 a 5 e ficam como estão.
+ */
+export function replyNumber(from: string): string {
+  return /^55\d{2}[6-9]\d{7}$/.test(from) ? from.slice(0, 4) + '9' + from.slice(4) : from;
+}
+
 export class BotServer {
   private f: typeof fetch;
   constructor(private env: BotEnv) { this.f = env.fetch ?? fetch; }
@@ -100,9 +109,9 @@ export class BotServer {
     const r = await this.f(`https://graph.facebook.com/${this.env.apiVersion || 'v23.0'}/${id}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.env.whatsappToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text.slice(0, 4000), preview_url: false } })
+      body: JSON.stringify({ messaging_product: 'whatsapp', to: replyNumber(to), type: 'text', text: { body: text.slice(0, 4000), preview_url: false } })
     });
-    if (!r.ok) throw new Error(`WhatsApp recusou o envio (${r.status}): ${await r.text()}`);
+    if (!r.ok) throw new Error(`WhatsApp recusou o envio (${r.status}) para ${replyNumber(to).slice(0, 4)}…${replyNumber(to).slice(-4)}: ${await r.text()}`);
   }
 
   private async run(phone: string, actions: Action[]) {
