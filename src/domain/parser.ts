@@ -1,7 +1,7 @@
-import type { Card, Category, Kind, Member, Method, Nature } from './types';
-import { categorize, norm } from './categorize';
-import { parseAmount } from './money';
-import { isoDate } from './dates';
+import type { Card, Category, Kind, Member, Method, Nature } from './types.js';
+import { categorize, norm } from './categorize.js';
+import { parseAmount } from './money.js';
+import { isoDate } from './dates.js';
 
 export interface Draft {
   description: string;

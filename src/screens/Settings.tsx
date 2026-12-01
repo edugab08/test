@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Category, Member, Recurring } from '../domain/types';
 import { convertLegacy } from '../domain/legacy';
 import { thisMonth } from '../domain/dates';
@@ -17,7 +17,7 @@ export function Settings() {
   return (
     <div className="mx-auto grid max-w-4xl gap-4 lg:grid-cols-2">
       <Visual />
-      <div className="space-y-4"><Profile /><Income /><Couple /></div>
+      <div className="space-y-4"><Profile /><Income /><Couple /><WhatsApp /></div>
       <div className="space-y-4"><Categories /><DataTools /></div>
     </div>
   );
@@ -148,6 +148,60 @@ function Couple() {
       <p className="mt-2 text-[12px] leading-relaxed text-mist-3">{(data.household?.split_mode ?? 'prop') === 'prop'
         ? 'Quem ganha mais paga uma parte maior das contas do casal. Ex.: se você ganha 60% da renda, paga 60% do aluguel.'
         : 'Cada um paga metade das contas do casal, não importa quanto ganha.'}</p>
+    </Section>
+  );
+}
+
+/** Conectar o WhatsApp de quem está logado ao bot (lançar e consultar por mensagem). */
+function WhatsApp() {
+  const [phone, setPhone] = useState<string | null | undefined>(undefined);
+  const [code, setCode] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const bot = String(import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+
+  useEffect(() => { backend.whatsappStatus().then(setPhone).catch(() => setPhone(null)); }, []);
+  // Enquanto o código está na tela, confere de tempos em tempos se a pessoa já mandou para o bot
+  useEffect(() => {
+    if (!code) return;
+    const started = Date.now();
+    const t = setInterval(async () => {
+      if (Date.now() - started > 15 * 60e3) { clearInterval(t); setCode(null); return; }
+      const p = await backend.whatsappStatus().catch(() => null);
+      if (p) { clearInterval(t); setCode(null); setPhone(p); toast('WhatsApp conectado'); }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [code]);
+
+  async function connect() {
+    setBusy(true);
+    try { setCode(await backend.whatsappCode()); } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  }
+  async function unlink() {
+    if (!confirm('Desconectar este WhatsApp? O bot para de responder a esse número.')) return;
+    try { await backend.whatsappUnlink(); setPhone(null); toast('WhatsApp desconectado'); } catch (e) { toast((e as Error).message); }
+  }
+  const masked = (p: string) => `+${p.slice(0, 2)} ${p.slice(2, 4)} •••• ${p.slice(-4)}`;
+  const message = `conectar ${code}`;
+
+  return (
+    <Section title="WhatsApp">
+      <p className="mb-3 text-sm text-mist-2">Mande os gastos por mensagem, tipo <b>mercado 230 nubank</b>, e peça <b>resumo</b>, <b>acerto</b> ou <b>fatura</b> sem abrir o app. Cada um conecta o próprio número.</p>
+      {phone === undefined ? <p className="text-sm text-mist-3">Carregando…</p> : phone ? (
+        <div className="panel-quiet flex items-center justify-between gap-2 px-4 py-3">
+          <span className="text-sm"><Icon name="check" size={15} className="mr-1 inline text-mint" />Conectado: <span className="num">{masked(phone)}</span></span>
+          <button className="text-[13px] text-coral underline-offset-4 hover:underline" onClick={unlink}>Desconectar</button>
+        </div>
+      ) : code ? (
+        <>
+          <p className="mb-2 text-sm">Mande esta mensagem para o bot{bot ? '' : ' do WhatsApp'}:</p>
+          <div className="panel-quiet mb-3 flex items-center justify-between px-4 py-3"><span className="num text-xl font-bold tracking-[.12em]">{message}</span>
+            <button className="btn-ghost px-3 py-1.5 text-[13px]" onClick={async () => { await navigator.clipboard.writeText(message).catch(() => {}); toast('Copiado'); }}><Icon name="copy" size={15} />Copiar</button></div>
+          {bot && <a className="btn-primary mb-2 w-full justify-center" href={`https://wa.me/${bot}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Abrir no WhatsApp</a>}
+          <p className="text-[12px] text-mist-3">O código vale 15 minutos e só uma vez. Esta tela atualiza sozinha quando conectar.</p>
+        </>
+      ) : (
+        <button className="btn-ghost w-full justify-start" disabled={busy} onClick={connect}><Icon name="mail" size={16} />Conectar meu WhatsApp</button>
+      )}
     </Section>
   );
 }

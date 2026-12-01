@@ -1,4 +1,4 @@
-import type { Category, Nature } from './types';
+import type { Category, Nature } from './types.js';
 
 /** Remove acentos e põe em minúsculas para comparar palavras. */
 export const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

@@ -1,8 +1,8 @@
-import type { Card, Member, Tx } from './types';
-import type { Draft } from './parser';
-import { invoiceMonth } from './cards';
-import { addMonths, monthStart, today } from './dates';
-import { splitInstallments } from './money';
+import type { Card, Member, Tx } from './types.js';
+import type { Draft } from './parser.js';
+import { invoiceMonth } from './cards.js';
+import { addMonths, monthStart, today } from './dates.js';
+import { splitInstallments } from './money.js';
 
 export const uuid = () =>
   (globalThis.crypto && 'randomUUID' in globalThis.crypto)

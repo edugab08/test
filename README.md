@@ -70,6 +70,77 @@ Em **Lançamentos → Importar extrato**, escolha o arquivo OFX ou CSV exportado
 - Pagamentos de fatura e estornos vêm desmarcados.
 - Reimportar o mesmo arquivo não duplica nada.
 
+## Bot do WhatsApp
+
+Cada um conecta o próprio WhatsApp e lança ou consulta por mensagem, sem abrir o app. O que você manda aparece na hora no app dos dois.
+
+| Você manda | O bot faz |
+|---|---|
+| `mercado 230 nubank`, `uber 25 ontem`, `tênis 600 nubank 4x`, `farmácia 45 só eu`, `+ freela 800` | lança, do mesmo jeito que o **+** do app |
+| `guardei 300 viagem` / `guardamos 500 reserva` | guarda na meta ou reserva (só seu / do casal) |
+| `resumo`, `resumo passado`, `resumo outubro` | renda, gastos, sobra, para onde foi e quanto fica livre para cada um |
+| `acerto` | quem passa quanto para quem no mês |
+| `fatura`, `fatura nubank` | quanto já tem na fatura aberta, quando fecha e vence |
+| `limite` | limite disponível de cada cartão |
+| `mercado?`, `quanto foi de delivery` | gasto do mês na categoria e quanto sobra do orçamento |
+| `últimos` | os 5 últimos lançamentos (e de quem) |
+| `metas` | quanto falta para cada meta |
+| `desfazer` / `editar 250` | apaga ou corrige o valor do **seu** último lançamento |
+| `ajuda` | lista tudo isso |
+
+Junto da confirmação vêm avisos quando a categoria passa de 80% do orçamento, quando a fatura fecha em até 3 dias ou quando o limite está acabando.
+
+**Custo:** usa a API oficial do WhatsApp (Meta). Responder mensagens que vocês mandam é grátis. O bot nunca manda mensagem por conta própria, que é o que a Meta cobra. Se você não cadastrar cartão de crédito na Meta, ela não tem como cobrar nada.
+
+### Como ligar (uns 30 minutos, uma vez só)
+
+**1. Banco (Supabase)**
+1. Se o projeto estiver pausado, abra o painel do Supabase e clique em **Restore project**. Espere alguns minutos.
+2. No **SQL Editor**, rode [`supabase/004_whatsapp.sql`](supabase/004_whatsapp.sql).
+3. O resultado mostra o **BOT_SECRET**. Copie e guarde para o passo 3.
+
+**2. Meta (WhatsApp)**
+1. Em <https://developers.facebook.com>, entre com o Facebook e vá em **Meus apps → Criar app**. Escolha o caso de uso **Conectar-se com clientes pelo WhatsApp** (ou o tipo **Empresa**) e siga as telas. Se pedir, crie um portfólio empresarial (é grátis).
+2. No menu do app, abra **WhatsApp → Configuração da API**:
+   - A Meta já dá um **número de teste**. Copie a **Identificação do número de telefone** (Phone number ID).
+   - Em **Para**, adicione o seu celular e o dela e confirme cada um com o código que chega no WhatsApp. O número de teste só conversa com até 5 números cadastrados, o que basta para vocês dois.
+3. Gere um **token permanente** (o que aparece nessa tela vence em 24 horas):
+   - Em <https://business.facebook.com/settings>, vá em **Usuários → Usuários do sistema → Adicionar** e crie um usuário com função de **Administrador**.
+   - Em **Atribuir ativos**, dê a ele controle total do seu app.
+   - Clique em **Gerar token**, escolha o app, a validade **Nunca** e as permissões `whatsapp_business_messaging` e `whatsapp_business_management`. Copie o token.
+4. Em **Configurações do app → Básico**, copie a **Chave secreta do app** (App Secret).
+
+**3. Vercel**
+1. Em **Settings → Environment Variables**, cadastre:
+   - `BOT_SECRET`: o valor do passo 1.
+   - `WHATSAPP_TOKEN`: o token permanente.
+   - `WHATSAPP_APP_SECRET`: a chave secreta do app.
+   - `WHATSAPP_PHONE_NUMBER_ID`: a identificação do número.
+   - `WHATSAPP_VERIFY_TOKEN`: uma senha qualquer que você inventa agora (ex.: `minha-senha-do-webhook`).
+   - `VITE_WHATSAPP_NUMBER`: o número do bot, só dígitos com DDI (ex.: `15551234567`). É opcional e serve para o botão "Abrir no WhatsApp" no app.
+2. Faça um novo deploy (**Deployments → ⋯ → Redeploy**) para as variáveis valerem.
+
+**4. Ligar o webhook**
+1. De volta na Meta, em **WhatsApp → Configuração**, na parte de **Webhook**, clique em **Editar**:
+   - **URL de callback:** `https://SEU-APP.vercel.app/api/whatsapp`
+   - **Token de verificação:** o mesmo `WHATSAPP_VERIFY_TOKEN`
+2. Clique em **Verificar e salvar**.
+3. Em **Campos do webhook**, assine o campo **messages**.
+
+**5. Conectar cada um**
+No app, vá em **Ajustes → WhatsApp → Conectar meu WhatsApp** e mande para o bot a mensagem que aparecer (`conectar ABC12345`). O código vale 15 minutos. Ela faz o mesmo no celular dela.
+
+### Se algo não funcionar
+
+- **O bot não responde nada:**
+  - Confira se o campo **messages** está assinado no webhook.
+  - Confira se o seu número está na lista **Para** do número de teste.
+  - Veja os erros em **Vercel → seu projeto → Logs**.
+- **"Assinatura inválida" nos logs:** o `WHATSAPP_APP_SECRET` está errado.
+- **Respondia e parou depois de um dia:** você usou o token temporário. Gere o permanente (passo 2.3).
+- **O app diz que o bot não foi instalado no banco:** rode o `004_whatsapp.sql`.
+- **Rodou o `002` ou o `003` de novo:** rode o `004` de novo também. Eles fecham todas as funções para visitantes, inclusive as do bot.
+
 ## Estilos visuais
 
 Em **Ajustes → Visual** cada pessoa escolhe o seu estilo:
@@ -102,7 +173,7 @@ Todos os campos aparecem preenchidos embaixo e dá para ajustar antes de salvar.
 ```bash
 npm install
 npm run dev      # http://localhost:5173 (modo demonstração se não houver .env.local)
-npm test         # 20 testes da lógica: parser, faturas, parcelas, divisão, acerto, importação
+npm test         # testes da lógica: parser, faturas, parcelas, divisão, acerto, importação e o bot do WhatsApp
 npm run build
 ```
 
@@ -115,7 +186,9 @@ src/domain/    regras puras e testadas: datas, dinheiro, fatura, parser, métric
 src/data/      Supabase / modo demonstração, fila offline, tempo real, estado global
 src/screens/   Início, Lançamentos, Cartões, Planejar, Ajustes, Login
 src/ui/        componentes (formulário de lançamento, gráficos SVG, folhas, ícones)
-supabase/      schema.sql: tabelas, regras de segurança, funções e tempo real
+src/bot/       bot do WhatsApp: entende as mensagens (bot.ts) e conversa com a Meta e o Supabase (whatsapp.ts)
+api/           whatsapp.ts: webhook do bot (Vercel Function)
+supabase/      schema.sql: tabelas, regras de segurança, funções e tempo real; 004: bot do WhatsApp
 ```
 
 ### Decisões importantes

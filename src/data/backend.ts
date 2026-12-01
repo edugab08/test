@@ -23,6 +23,11 @@ export interface Backend {
   /** gera um código de convite novo e devolve */
   newInviteCode(): Promise<string>;
   importTransactions(rows: Record<string, unknown>[]): Promise<number>;
+  /** WhatsApp: número conectado de quem está logado (ou null) */
+  whatsappStatus(): Promise<string | null>;
+  /** WhatsApp: gera um código de uso único (vale 15 minutos) para conectar o número */
+  whatsappCode(): Promise<string>;
+  whatsappUnlink(): Promise<void>;
   subscribe(householdId: string, cb: (c: Change) => void): () => void;
 }
 
