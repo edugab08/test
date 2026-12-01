@@ -79,7 +79,6 @@ Cada um conecta o próprio WhatsApp e lança ou consulta por mensagem, sem abrir
 | `mercado 230 nubank`, `uber 25 ontem`, `tênis 600 nubank 4x`, `farmácia 45 só eu`, `+ freela 800` | lança, do mesmo jeito que o **+** do app |
 | `guardei 300 viagem` / `guardamos 500 reserva` | guarda na meta ou reserva (só seu / do casal) |
 | `resumo`, `resumo passado`, `resumo outubro` | renda, gastos, sobra, para onde foi e quanto fica livre para cada um |
-| `acerto` | quem passa quanto para quem no mês |
 | `fatura`, `fatura nubank` | quanto já tem na fatura aberta, quando fecha e vence |
 | `limite` | limite disponível de cada cartão |
 | `mercado?`, `quanto foi de delivery` | gasto do mês na categoria e quanto sobra do orçamento |

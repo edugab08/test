@@ -132,10 +132,9 @@ describe('bot: consultar', () => {
     expect(r).toContain('Ana');
   });
 
-  it('acerto: meio a meio, Edu pagou tudo → Ana passa 600', () => {
-    const r = respond('acerto', ctx(month)).reply;
-    expect(r).toContain('Ana passa R$');
-    expect(r).toContain('600,00');
+  it('acerto não existe mais: vira tentativa de lançamento sem valor', () => {
+    expect(respond('acerto', ctx(month)).actions).toHaveLength(0);
+    expect(respond('resumo', ctx(month)).reply).not.toContain('passa');
   });
 
   it('fatura e limite', () => {
