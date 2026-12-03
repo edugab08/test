@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { backend, reload } from '../data/store';
+import { backend, reload, signOut } from '../data/store';
 import { Icon } from '../ui/Icon';
 import { COLORS } from './Settings';
 
@@ -92,6 +92,9 @@ export function NewPassword() {
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Salvando…' : 'Salvar senha e entrar'}</button>
         {err && <p className="text-sm text-coral">{err}</p>}
       </form>
+      <button type="button" className="btn-ghost mt-4 w-full justify-center text-sm text-mist-2" onClick={() => signOut()}>
+        <Icon name="logout" size={16} />Entrei com o e-mail errado · Sair
+      </button>
     </Frame>
   );
 }
@@ -127,6 +130,9 @@ export function Onboarding() {
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Um instante…' : mode === 'create' ? 'Criar e convidar depois' : 'Entrar no casal'}</button>
         {err && <p className="text-sm text-coral">{err}</p>}
       </form>
+      <button type="button" className="btn-ghost mt-4 w-full justify-center text-sm text-mist-2" onClick={() => signOut()}>
+        <Icon name="logout" size={16} />Entrei com o e-mail errado · Sair
+      </button>
     </Frame>
   );
 }
